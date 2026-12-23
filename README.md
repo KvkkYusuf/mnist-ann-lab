@@ -6,6 +6,10 @@
 **Bölüm:** Yapay Zekâ Operatörlüğü  
 **Çalışma:** Yapay Sinir Ağları Ödevi — Aralık 2026
 
+## Ödev raporu (Word)
+
+[MNIST Yapay Sinir Ağları Ödev Raporu (.docx)](docs/MNIST_Yapay_Sinir_Aglari_Odev_Raporu.docx) — model mimarisi, gerçek eğitim ve test sonuçları, grafikler ve Aşama 5 sorularının cevapları.
+
 ## Projenin amacı
 
 MNIST veri setini kullanarak el yazısıyla yazılmış 0–9 arasındaki rakamları sınıflandırabilen, iki gizli katmanlı çok katmanlı algılayıcı (MLP) modelini geliştirdim. Modeli NumPy ile sıfırdan oluşturdum; ileri yayılım, geri yayılım (backpropagation), ReLU, Softmax, çapraz entropi ve Adam optimizasyonunu doğrudan uyguladım.
@@ -199,6 +203,7 @@ python plot_results.py
 ├── requirements.txt          # Uygulama bağımlılıkları
 ├── KURULUM.bat
 ├── BASLAT.bat
+├── docs/                     # Word ödev raporu
 ├── data/                     # MNIST otomatik indirilir
 ├── static/                   # HTML, CSS ve JavaScript
 ├── tests/test_model.py       # Otomatik testler
