@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101824">
+  <title>MNIST Lab | Yapay Sinir Ağları</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-icon">m.</span><span>MNIST<span class="brand-accent">lab</span><small>Neural network studio</small></span></a>
+    <nav aria-label="Sayfa bölümleri">
+      <a class="nav-item active" href="#overview"><span>◈</span> Genel bakış</a>
+      <a class="nav-item" href="#dataset"><span>▦</span> Veri seti</a>
+      <a class="nav-item" href="#architecture"><span>⌘</span> Model mimarisi</a>
+      <a class="nav-item" href="#training"><span>↗</span> Eğitim</a>
+      <a class="nav-item" href="#evaluation"><span>◎</span> Test sonuçları</a>
+      <a class="nav-item" href="#playground"><span>✎</span> Rakam tanıma</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="side-tag"><i></i> Yerel çalışma ortamı</div>
+      <p>MLP • NumPy • MNIST</p>
+    </div>
+  </aside>
+  <main>
+    <header class="top"><div><span class="breadcrumb">Makine öğrenmesi</span> <span class="sep">/</span> Deney alanı</div><div class="status-pill"><span id="statusDot" class="dot"></span><span id="statusLabel">Bağlanıyor</span></div></header>
+    <section id="overview" class="hero">
+      <div class="hero-copy"><span class="kicker">ÇOK SINIFLI GÖRÜNTÜ SINIFLANDIRMA</span><h1>El yazısını<br><em>rakamlarla buluştur.</em></h1><p>MNIST görüntülerini 0–9 arasında sınıflandıran yapay sinir ağını eğit, test et ve kendi rakamlarını çizerek tahminlerini incele.</p><div class="actions"><button id="loadBtn" class="primary">MNIST'i yükle <span>↓</span></button><button id="trainBtn" class="secondary">Modeli eğit <span>▶</span></button></div></div>
+      <div class="hero-visual" aria-label="28 × 28 piksel görüntü, sinir ağı ve on sınıf">
+        <div class="visual-grid"><canvas id="heroDigit" width="28" height="28" aria-label="MNIST örnek rakamı"></canvas><span>28 × 28</span></div>
+        <div class="hero-arrow">→</div>
+        <div class="neural-mini"><div><i></i><i></i><i></i><i></i></div><span>···</span><div><i></i><i></i><i></i></div><span>···</span><div><i></i><i></i><i></i><i></i></div><small>MLP</small></div>
+        <div class="hero-arrow">→</div><div class="class-tile"><b id="heroPred">?</b><span>0–9</span><small>Tahmin</small></div>
+      </div>
+    </section>
+    <div id="processPanel" class="process" role="status" aria-live="polite"><div class="process-top"><div><span class="process-marker"></span><strong id="processMessage">Sunucuya bağlanılıyor…</strong></div><span id="processPct">—</span></div><div class="progress"><div id="progressFill"></div></div><p id="errorMessage" class="error" hidden></p></div>
+    <div class="metrics" aria-label="Deney özeti">
+      <div class="metric"><div class="metric-label">Eğitim örneği <span class="metric-icon">▦</span></div><strong>60.000</strong><small>28 × 28 gri tonlu piksel</small></div>
+      <div class="metric"><div class="metric-label">Test örneği <span class="metric-icon">◎</span></div><strong>10.000</strong><small>Bağımsız test kümesi</small></div>
+      <div class="metric"><div class="metric-label">Test doğruluğu <span class="metric-icon">↗</span></div><strong id="testAcc">—</strong><small id="testCorrect">Test henüz yapılmadı</small></div>
+      <div class="metric"><div class="metric-label">Test kaybı <span class="metric-icon">∿</span></div><strong id="testLoss">—</strong><small>Cross-entropy</small></div>
+    </div>
+    <section id="dataset" class="section">
+      <div class="section-head"><div><span class="section-index">VERİ SETİ</span><h2>MNIST görüntülerini keşfet</h2></div><button id="refreshTrain" class="small-btn">↻ 5 yeni örnek</button></div>
+      <div class="two-cols data-layout">
+        <div class="panel"><div class="panel-heading"><h3>Eğitim verisinden örnekler</h3><span class="tag">5 görüntü</span></div><div id="datasetSamples" class="sample-grid"></div><p class="muted">Her görüntü 28 × 28 pikselden ve 0–9 arasında bir etiketten oluşur.</p></div>
+        <div class="panel"><div class="panel-heading"><h3>Veri ön işleme</h3><span class="tag green">0–1</span></div><div class="shape-row"><span>Eğitim görüntüleri</span><code>(60000, 28, 28)</code></div><div class="shape-row"><span>Eğitim etiketleri</span><code>(60000,)</code></div><div class="shape-row"><span>Test görüntüleri</span><code>(10000, 28, 28)</code></div><div class="shape-row"><span>Test etiketleri</span><code>(10000,)</code></div><div class="normalize"><span class="pixel-chip">0–255</span><span>÷ 255.0 →</span><span class="pixel-chip accent">0–1</span></div><p class="muted">float32 ve Flatten dönüşümü: (60000, 784) / (10000, 784)</p></div>
+      </div>
+    </section>
+    <section id="architecture" class="section">
+      <div class="section-head"><div><span class="section-index">MODEL</span><h2>Sinir ağı mimarisi</h2></div><span class="tag green" id="paramBadge">— parametre</span></div>
+      <div class="panel architecture">
+        <div class="network">
+          <div class="node-card"><span>Giriş</span><div class="node-dots"><i></i><i></i><i></i><i></i><i></i></div><strong>784</strong><small>Flatten</small></div><div class="connector">→</div>
+          <div class="node-card hidden-node"><span>Gizli katman 1</span><div class="node-dots"><i></i><i></i><i></i><i></i><i></i></div><strong>128</strong><small>ReLU</small></div><div class="connector">→</div>
+          <div class="node-card hidden-node"><span>Gizli katman 2</span><div class="node-dots"><i></i><i></i><i></i></div><strong>64</strong><small>ReLU</small></div><div class="connector">→</div>
+          <div class="node-card output-node"><span>Çıkış</span><div class="node-dots"><i></i><i></i><i></i></div><strong>10</strong><small>Softmax</small></div>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th>Katman</th><th>Boyut</th><th>Aktivasyon</th><th>Parametre</th></tr></thead><tbody id="layerTable"></tbody><tfoot><tr><th colspan="3">Toplam eğitilebilir parametre</th><th id="totalParams">—</th></tr></tfoot></table></div>
+      </div>
+    </section>
+    <section id="training" class="section">
+      <div class="section-head"><div><span class="section-index">EĞİTİM</span><h2>Modelin öğrenme süreci</h2></div><button id="downloadReport" class="small-btn">↓ Deney raporu</button></div>
+      <div class="panel config"><div><small>Optimizer</small><b>Adam</b></div><div><small>Epoch</small><b>5</b></div><div><small>Batch size</small><b>64</b></div><div><small>Learning rate</small><b>0.001</b></div><div><small>Loss function</small><b>Sparse categorical CE</b></div><div><small>Metric</small><b>Accuracy</b></div></div>
+      <div class="two-cols chart-layout"><div class="panel chart-panel"><div class="panel-heading"><h3>Eğitim doğruluğu</h3><strong id="lastAccuracy" class="chart-value">—</strong></div><canvas id="accuracyChart" aria-label="Epoch başına eğitim doğruluğu grafiği" role="img"></canvas></div><div class="panel chart-panel"><div class="panel-heading"><h3>Eğitim kaybı</h3><strong id="lastLoss" class="chart-value blue">—</strong></div><canvas id="lossChart" aria-label="Epoch başına eğitim kaybı grafiği" role="img"></canvas></div></div>
+      <div class="panel"><div class="panel-heading"><h3>Epoch sonuçları</h3><span class="tag">5 epoch</span></div><div class="table-scroll"><table><thead><tr><th>Epoch</th><th>Accuracy</th><th>Loss</th></tr></thead><tbody id="historyTable"></tbody></table></div></div>
+    </section>
+    <section id="evaluation" class="section">
+      <div class="section-head"><div><span class="section-index">DEĞERLENDİRME</span><h2>Test sonuçları ve tahminler</h2></div><button id="testBtn" class="small-btn">Testi çalıştır →</button></div>
+      <div class="panel"><div class="panel-heading"><h3>5 farklı test görüntüsü</h3><button id="refreshTest" class="small-btn">↻ Yeni örnekler</button></div><div id="testSamples" class="sample-grid predictions"></div><p class="muted">Güven skoru, Softmax çıktısındaki en yüksek olasılıktır; tek başına tahminin kesinlik garantisi değildir.</p></div>
+      <div class="panel matrix-panel"><div class="panel-heading"><h3>Karışıklık matrisi</h3><span class="tag">10 sınıf</span></div><p class="muted">Satırlar gerçek etiketleri, sütunlar tahmin edilen etiketleri gösterir.</p><div id="matrix" class="matrix-wrap"></div></div>
+    </section>
+    <section id="playground" class="section">
+      <div class="section-head"><div><span class="section-index">CANLI TAHMİN</span><h2>Kendi rakamını çiz</h2></div></div>
+      <div class="panel playground"><div class="draw-area"><canvas id="drawCanvas" width="280" height="280" aria-label="Rakam çizme alanı"></canvas><div class="draw-buttons"><button id="clearBtn" class="small-btn">Temizle</button><button id="predictBtn" class="primary">Tahmin et →</button></div><p class="muted">0–9 arası tek bir rakam çiz.</p></div><div class="prediction-area"><div class="prediction-head"><div><small>Modelin tahmini</small><strong id="drawPrediction">—</strong></div><span id="drawConfidence" class="tag green">Çizim bekleniyor</span></div><div id="probabilities" class="prob-list"></div><div id="drawError" class="error" role="alert"></div></div></div>
+    </section>
+    <footer>MNIST Lab · Eğitim amaçlı yerel yapay sinir ağı uygulaması</footer>
+  </main>
+</div>
+</body>
+</html>

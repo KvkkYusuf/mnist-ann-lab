@@ -1,0 +1,9 @@
+MNIST handwritten digit database
+Dataset copyright: Yann LeCun and Corinna Cortes.
+Dataset authors: Yann LeCun, Corinna Cortes, Christopher J. C. Burges.
+Source: http://yann.lecun.com/exdb/mnist/
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+License text: https://creativecommons.org/licenses/by-sa/3.0/legalcode
+Distribution note: The four compressed original IDX files are downloaded unmodified on demand and are not checked into this repository. Download source: https://storage.googleapis.com/cvdf-datasets/mnist/ (fallback mirror https://ossci-datasets.s3.amazonaws.com/mnist/).
+License notice source: https://keras.io/2/api/datasets/mnist/
+The dataset license applies to the dataset and its image samples.
